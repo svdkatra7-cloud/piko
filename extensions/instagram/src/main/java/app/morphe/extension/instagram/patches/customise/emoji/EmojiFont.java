@@ -273,6 +273,13 @@ public final class EmojiFont {
             int afterIndex = nextIndex + 1;
             return next == 0xFE0F && afterIndex < text.length() && text.charAt(afterIndex) == 0x20E3;
         }
+        // Android 11's ICU predates Emoji 14.0. Recognize these newer emoji
+        // directly so their imported font can be applied to the entire run.
+        // emojiEnd already includes any following skin-tone modifier.
+        if (cp == 0x1F979 || (cp >= 0x1FAF0 && cp <= 0x1FAF8)
+                || (cp >= 0x1FAE0 && cp <= 0x1FAEA)) {
+            return true;
+        }
         return UCharacter.hasBinaryProperty(cp, UProperty.EMOJI_PRESENTATION)
                 || (next == 0xFE0F && UCharacter.hasBinaryProperty(cp, UProperty.EMOJI));
     }
